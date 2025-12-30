@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RapidRupee - Official App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #1a3c6d; --accent: #4a90e2; --success: #28a745; --danger: #dc3545; --gold: #f1c40f; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; text-align: center; color: #333; }
+        .page { display: none; padding: 15px; max-width: 500px; margin: auto; animation: fadeIn 0.3s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* HEADER & UI */
+        .header { background: var(--primary); color: white; padding: 25px 15px; border-radius: 0 0 25px 25px; position: relative; }
+        .settings-icon { position: absolute; right: 20px; top: 25px; font-size: 22px; cursor: pointer; }
+        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin: 15px 0; text-align: left; }
+        
+        /* BALANCE BOX */
+        .balance-box { background: linear-gradient(135deg, #1a3c6d, #4a90e2); color: white; text-align: center; position: relative; padding: 30px 10px; border-radius: 20px; }
+        .active-plan-badge { background: var(--gold); color: black; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 8px; position: absolute; top: 10px; left: 10px; }
+        
+        /* FORM ELEMENTS */
+        .input-field { width: 92%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; outline: none; display: block; }
+        button { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+        .secondary-btn { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
+        /* GRID MENU */
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 15px 0; }
+        .menu-item { background: white; padding: 15px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; cursor: pointer; border: 1px solid #eee; font-weight: bold; }
+        .menu-item i { font-size: 24px; margin-bottom: 8px; color: var(--accent); }
+
+        /* PLANS */
+        .plan-card { border-left: 5px solid var(--gold); background: white; padding: 15px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="page active">
+        <div class="header"><h2>RapidRupee</h2></div>
+        <div class="card">
+            <h3>Login to Account</h3>
+            <input type="number" id="l-phone" class="input-field" placeholder="Phone Number (e.g. 3001234567)">
+            <input type="password" id="l-pass" class="input-field" placeholder="Password">
+            <button onclick="loginUser()">Login Now</button>
+            <button onclick="showPage('signup-page')" class="secondary-btn">Create New Account</button>
+        </div>
+    </div>
+
+    <div id="signup-page" class="page">
+        <div class="header"><h2>RapidRupee</h2></div>
+        <div class="card">
+            <h3>Create Account</h3>
+            <input type="number" id="s-phone" class="input-field" placeholder="Phone Number">
+            <input type="password" id="s-pass" class="input-field" placeholder="Create Password">
+            <input type="password" id="s-cpass" class="input-field" placeholder="Confirm Password">
+            <input type="number" id="s-ref" class="input-field" placeholder="Referral Number (Optional)">
+            <button onclick="signupUser()">Register Now</button>
+            <button onclick="showPage('login-page')" class="secondary-btn">Already have account? Login</button>
+        </div>
+    </div>
+
+    <div id="dashboard-page" class="page">
+        <div class="header">
+            <i class="fas fa-cog settings-icon" onclick="showPage('settings-page')"></i>
+            <h3>Main Dashboard</h3>
+        </div>
+        <div class="card balance-box">
+            <div class="active-plan-badge" id="user-plan">Free Plan</div>
+            <p style="margin:0; opacity:0.8;">Available Balance</p>
+            <h1 style="margin:5px 0;">Rs <span id="balance">0.00</span></h1>
+            <p style="font-size: 14px; margin:0;">Today Earning: <b>Rs <span id="today-earning">0.00</span></b></p>
+        </div>
+        <div class="grid-menu">
+            <div class="menu-item" onclick="showPage('deposit-page')"><i class="fas fa-wallet"></i>Deposit</div>
+            <div class="menu-item" onclick="showPage('withdraw-page')"><i class="fas fa-money-check-alt"></i>Withdraw</div>
+            <div class="menu-item" onclick="showPage('invite-page')"><i class="fas fa-users"></i>Invite</div>
+            <div class="menu-item" onclick="showPage('plans-page')"><i class="fas fa-gem"></i>Plans</div>
+        </div>
+        <button onclick="showPage('task-page')" style="background:var(--success);"><i class="fas fa-play"></i> Complete Daily Task</button>
+        <button onclick="logout()" style="background:var(--danger); margin-top:20px;">Sign Out</button>
+    </div>
+
+    <div id="withdraw-page" class="page">
+        <div class="header"><h3>Withdraw Money</h3></div>
+        <div class="card">
+            <select id="w-method" class="input-field"><option>EasyPaisa</option><option>JazzCash</option></select>
+            <input type="text" id="w-name" class="input-field" placeholder="Account Holder Name">
+            <input type="number" id="w-num" class="input-field" placeholder="Account Number">
+            <input type="number" id="w-amt" class="input-field" placeholder="Amount (Min 300)">
+            <p style="font-size: 11px; color: #666;">* Min Withdraw: Rs 300 | Tax: 3% | Arrival: 24h</p>
+            <button onclick="handleWithdraw()">Request Payout</button>
+            <div id="w-history" style="margin-top:15px; border-top:1px solid #eee; padding-top:10px;">
+                <b>History:</b> <div id="withdraw-items"></div>
+            </div>
+            <button onclick="showPage('dashboard-page')" style="background:gray;">Back</button>
+        </div>
+    </div>
+
+    <div id="invite-page" class="page">
+        <div class="header"><h3>Invite & Earn</h3></div>
+        <div class="card" style="text-align:center;">
+            <p>Invite friends and get <b>10% Commission</b> on their deposits!</p>
+            <div style="background:#f9f9f9; padding:15px; border-radius:15px; border:2px dashed var(--accent);">
+                <p style="margin:0; font-size:12px;">Your Referral Code:</p>
+                <h2 id="my-ref-id" style="margin:5px 0; color:var(--primary);">0300XXXXXXX</h2>
+            </div>
+            <button onclick="shareInvite()" style="background:#25D366; margin-top:15px;"><i class="fab fa-whatsapp"></i> Share on WhatsApp</button>
+            <button onclick="showPage('dashboard-page')" style="background:gray;">Back</button>
+        </div>
+    </div>
+
+    <div id="settings-page" class="page">
+        <div class="header"><h3>Settings</h3></div>
+        <div class="card">
+            <h4>Change Password</h4>
+            <input type="password" id="old-p" class="input-field" placeholder="Current Password">
+            <input type="password" id="new-p" class="input-field" placeholder="New Password">
+            <button onclick="updatePass()">Update Password</button>
+            <button onclick="showPage('dashboard-page')" style="background:gray;">Back</button>
+        </div>
+    </div>
+
+    <div id="plans-page" class="page">
+        <div class="header"><h3>VIP Investment Plans</h3></div>
+        <div id="plans-container" style="padding:10px;"></div>
+        <button onclick="showPage('dashboard-page')" style="background:gray;">Back</button>
+    </div>
+
+    <div id="task-page" class="page">
+        <div class="header"><h3>Daily Tasks</h3></div>
+        <div class="card" style="text-align:center;">
+            <p>Active Plan: <b id="task-p-name">Free</b></p>
+            <button onclick="claimTask()" style="background:var(--success); height:120px; width:120px; border-radius:50%; font-size:20px; margin:20px auto;">CLAIM</button>
+            <button onclick="showPage('dashboard-page')" style="background:gray;">Back</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, get, update, onValue, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAprYaoQWt_t4_4uwzba3FY8xQLXqi47Q8",
+            authDomain: "repidrupee.firebaseapp.com",
+            databaseURL: "https://repidrupee-default-rtdb.firebaseio.com",
+            projectId: "repidrupee",
+            appId: "1:403143903222:web:283d4813ec781c9c36e9d7"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const VIP_PLANS = [
+            { name: "VIP 1", price: 1000, daily: 80, total: 7200 },
+            { name: "VIP 2", price: 1500, daily: 110, total: 9900 },
+            { name: "VIP 3", price: 2500, daily: 190, total: 17100 },
+            { name: "VIP 4", price: 4000, daily: 250, total: 22500 },
+            { name: "VIP 5", price: 5500, daily: 310, total: 27900 },
+            { name: "VIP 6", price: 7500, daily: 450, total: 40500 },
+            { name: "VIP 7", price: 10000, daily: 590, total: 53100 }
+        ];
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) { 
+                showPage('dashboard-page'); 
+                syncUser(user.uid); 
+                loadPlans();
+            } else { showPage('login-page'); }
+        });
+
+        window.loginUser = () => {
+            const ph = document.getElementById('l-phone').value;
+            const ps = document.getElementById('l-pass').value;
+            signInWithEmailAndPassword(auth, ph + "@rapid.com", ps).catch(e => alert("Login Failed: Incorrect Details"));
+        };
+
+        window.signupUser = async () => {
+            const ph = document.getElementById('s-phone').value;
+            const ps = document.getElementById('s-pass').value;
+            const cps = document.getElementById('s-cpass').value;
+            const refBy = document.getElementById('s-ref').value;
+
+            if(ps !== cps) return alert("Passwords do not match!");
+            if(ph.length < 10) return alert("Valid phone number required.");
+
+            try {
+                const res = await createUserWithEmailAndPassword(auth, ph + "@rapid.com", ps);
+                await set(ref(db, 'Users/' + res.user.uid), { 
+                    phone: ph, balance: 0, plan: "Free", invitedBy: refBy || "none", last_task: 0, today: 0 
+                });
+                alert("Account Created Successfully!");
+            } catch (e) { alert(e.message); }
+        };
+
+        function syncUser(uid) {
+            onValue(ref(db, 'Users/' + uid), (s) => {
+                const d = s.val();
+                if(d) {
+                    document.getElementById('balance').innerText = d.balance.toFixed(2);
+                    document.getElementById('today-earning').innerText = d.today.toFixed(2);
+                    document.getElementById('user-plan').innerText = d.plan + " Active";
+                    document.getElementById('task-p-name').innerText = d.plan;
+                    document.getElementById('my-ref-id').innerText = d.phone;
+                }
+            });
+            onValue(ref(db, 'Withdraws/' + uid), (s) => {
+                let h = "";
+                s.forEach(c => { h += `<div style="font-size:12px; padding:5px 0; border-bottom:1px solid #eee;">Rs ${c.val().amt} - <span style="color:orange">${c.val().status}</span></div>`; });
+                document.getElementById('withdraw-items').innerHTML = h || "No history.";
+            });
+        }
+
+        window.claimTask = async () => {
+            const uRef = ref(db, 'Users/' + auth.currentUser.uid);
+            const snap = await get(uRef);
+            const d = snap.val();
+            if(Date.now() - d.last_task < 86400000) return alert("Task already done! Wait 24 hours.");
+
+            let reward = 20; // Default Free
+            const p = VIP_PLANS.find(x => x.name === d.plan);
+            if(p) reward = p.daily;
+
+            await update(uRef, { balance: d.balance + reward, today: reward, last_task: Date.now() });
+            alert("Reward Claimed: Rs " + reward);
+            showPage('dashboard-page');
+        };
+
+        window.handleWithdraw = async () => {
+            const amt = parseFloat(document.getElementById('w-amt').value);
+            const name = document.getElementById('w-name').value;
+            const num = document.getElementById('w-num').value;
+            if(amt < 300) return alert("Minimum Withdraw is Rs 300");
+
+            const uRef = ref(db, 'Users/' + auth.currentUser.uid);
+            const s = await get(uRef);
+            if(s.val().balance < amt) return alert("Insufficient Balance");
+
+            await update(uRef, { balance: s.val().balance - amt });
+            push(ref(db, 'Withdraws/' + auth.currentUser.uid), { amt, name, num, status: "Processing", method: document.getElementById('w-method').value });
+            alert("Request Sent! 24h Processing Time.");
+        };
+
+        window.shareInvite = () => {
+            const code = document.getElementById('my-ref-id').innerText;
+            const msg = `Join RapidRupee & Earn Daily! My Referral Code: ${code}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+        };
+
+        function loadPlans() {
+            let h = "";
+            VIP_PLANS.forEach(p => {
+                h += `<div class="plan-card">
+                    <b>${p.name} (90 Days)</b><br>Daily: Rs ${p.daily} | Total: Rs ${p.total}
+                    <button onclick="alert('Send Rs ${p.price} to 03001122334 and submit TID in Deposit section')" style="background:var(--gold); color:black; padding:5px; height:auto; font-size:12px; margin-top:5px;">Buy: Rs ${p.price}</button>
+                </div>`;
+            });
+            document.getElementById('plans-container').innerHTML = h;
+        }
+
+        window.updatePass = async () => {
+            const op = document.getElementById('old-p').value;
+            const np = document.getElementById('new-p').value;
+            const cred = EmailAuthProvider.credential(auth.currentUser.email, op);
+            try {
+                await reauthenticateWithCredential(auth.currentUser, cred);
+                await updatePassword(auth.currentUser, np);
+                alert("Password Updated!");
+            } catch (e) { alert("Error: Current password wrong."); }
+        };
+
+        window.showPage = (id) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        };
+        window.logout = () => signOut(auth).then(() => location.reload());
+    </script>
+</body>
+</html>
